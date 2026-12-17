@@ -1,0 +1,34 @@
+# Release artifacts & large binaries (distributed via GitHub Releases ZIP, not Git history)
+/dist/
+*.zip
+*.sha256
+*.exe
+*.dll
+*.asi
+D3D12/
+fsr/
+xess/
+shader-replace/
+shader-replace-amd/
+mods/
+tr_yama/
+
+# User-specific / first-run / runtime state (never commit)
+game-folder.txt
+*.log
+*.tmp
+*.bak
+restore_point.ini
+state.ini
+
+# IDE, assistant & environment files
+.artifacts/
+.gemini/
+.agents/*
+!.agents/*.md
+.vscode/
+.idea/
+.env
+.env.*
+*.db
+*.sqlite

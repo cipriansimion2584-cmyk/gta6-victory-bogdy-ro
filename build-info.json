@@ -1,0 +1,8 @@
+{
+  "commit": "d188cf0a",
+  "dirty": false,
+  "cpuTarget": "x86-64-v3",
+  "profile": "amd",
+  "sha256": "66268d7dfc09e19093f3befa908aad7b6cf305d33fcaf890a3e593bb47e63348",
+  "built": "2026-12-15T15:25:50.9361886+01:00"
+}
