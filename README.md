@@ -10,7 +10,9 @@ Pachet gata configurat (**plug & play**) pentru **Grand Theft Auto VI (PC)** baz
 ## Descarcare
 
 > ### [DESCARCA ULTIMUL PACHET COMPLET (Releases)](https://github.com/cipriansimion2584-cmyk/gta6-victory-bogdy-ro/releases/latest)
-> *(Descarca arhiva `VIctoryBogdy-V2.4-RO-*.zip` din sectiunea **Assets**.)*
+>
+> **ATENTIE:** Descarca arhiva **`VIctoryBogdy-V2.4-RO-*.zip`** din sectiunea **Assets** de jos!
+> **NU descarca din butonul verde `<> Code -> Download ZIP`** (acela contine doar scripturile, fara executabil si DLL-uri).
 
 ---
 
@@ -47,11 +49,13 @@ Pachet gata configurat (**plug & play**) pentru **Grand Theft Auto VI (PC)** baz
 ## Instalare si configurare la prima utilizare
 
 1. **Dezarhiveaza** arhiva `VIctoryBogdy-V2.4-RO-*.zip` complet (cu toate folderele ei) intr-un folder curat, de exemplu `D:\Games\VIctoryBogdy`.
-2. *(Optional, recomandat la prima instalare)* Da dublu click pe **`PREGATESTE.cmd`** (`PREPARAR.cmd`) pentru a pre-compila shaderele si pipeline-urile pentru placa ta video inainte sa pornesti jocul.
+2. *(Optional, recomandat la prima instalare)* Da dublu click pe **`PREGATESTE.cmd`** pentru a pre-compila shaderele si pipeline-urile pentru placa ta video inainte sa pornesti jocul.
 3. Da dublu click pe **`JOACA.cmd`** *(sau `PLAY.cmd` / `JUGAR.cmd`)*:
    - *(Daca apare fereastra albastra **Windows protected your PC / SmartScreen**, apasa **More info** / **Mai multe informatii** -> **Run anyway** / **Ruleaza oricum**.)*
-   - **La prima pornire**, scriptul verifica automat PowerShell 7 + VC++ x64 si iti cere sa **scrii sau sa tragi cu mouse-ul** folderul jocului care contine **`game_scarlett_master.exe`** (ex: `D:\Games\Grand Theft Auto VI\game`), apoi apesi **Enter**.
-   - Calea se salveaza local in `game-folder.txt` (daca vrei sa alegi alt folder ulterior, sterge `game-folder.txt`).
+   - **La prima pornire:**
+     - Daca lipsesc **PowerShell 7** sau **VC++ x64**, scriptul te intreaba `[D/N]` si ti le instaleaza automat via `winget`.
+     - **Cauta automat `game_scarlett_master.exe` pe discuri**, iar daca nu il gaseste singur, deschide o fereastra simpla Windows in care selectezi direct fisierul `game_scarlett_master.exe` *(nu mai trebuie sa scrii cai manual)*.
+     - Calea se salveaza local in `game-folder.txt` (daca vrei sa alegi alt folder ulterior, sterge `game-folder.txt`).
 4. Jocul porneste direct in **Limba Romana (`@cipriansimi`)**, iar shaderele si salvarile tale noi vor fi create curat in `%LOCALAPPDATA%\VIctoryBogdy\`.
 
 ---
@@ -66,7 +70,7 @@ Pachet gata configurat (**plug & play**) pentru **Grand Theft Auto VI (PC)** baz
 
 ## Actualizare traduceri
 
-Cand apare o versiune noua a traducerii pe **[cipriansimion2584-cmyk/gta6-ro](https://github.com/cipriansimion2584-cmyk/gta6-ro/releases/latest)**, poti actualiza instant traducerea din acest folder ruland `INSTALEAZA.cmd` din arhiva `GTA6-RO` si alegand folderul unde ai extras `victory-amd.exe` (fara sa iti pierzi salvarile sau shaderele).
+Cand apare o versiune noua a traducerii pe **[cipriansimion2584-cmyk/gta6-ro](https://github.com/cipriansimion2584-cmyk/gta6-ro/releases/latest)**, poti actualiza instant descarcand **`GTA6-RO-Setup.exe`** si apasand **INSTALEAZA / ACTUALIZEAZA** pe folderul unde ai extras `victory-amd.exe` (fara sa iti pierzi salvarile sau shaderele).
 
 ---
 

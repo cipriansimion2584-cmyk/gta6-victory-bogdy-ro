@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "v2.4-ro1.15",
+    [string]$Version = "v2.4-ro1.18",
     [string]$PortSourceDir = "D:\Games\victory-bogdy",
     [string]$TranslationRepoDir = "D:\Games\GTA6-RO-Story\gta6-ro"
 )

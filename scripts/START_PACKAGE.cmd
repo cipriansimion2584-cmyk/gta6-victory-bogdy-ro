@@ -1,10 +1,6 @@
 @echo off
 rem VIctory Bogdy V2.4: double-click start of the ZIP without the launcher (JOACA.cmd / JUGAR.cmd / PLAY.cmd /
 rem PREGATESTE.cmd / PREPARAR.cmd call this). %1 = ro | es | en, %2 = play | prepare.
-rem Play: checks PowerShell 7 and the x64 Visual C++ runtime, asks the game folder once and keeps it
-rem in game-folder.txt beside victory-amd.exe, then starts scripts\PLAY_AMD.ps1 (reverb bypass on).
-rem Prepare: scripts\PREPARE_AMD.ps1 with the same folder and switches (the pipeline cache's identity).
-rem No delayed expansion and no parenthesised blocks around paths: folder names may hold ! ( ) &.
 setlocal EnableExtensions DisableDelayedExpansion
 set "LANG_=%~1"
 set "MODE_=%~2"
@@ -13,28 +9,82 @@ if "%MODE_%"=="" set "MODE_=play"
 set "ROOT=%~dp0.."
 for %%I in ("%ROOT%") do set "ROOT=%%~fI"
 set "FOLDER_FILE=%ROOT%\game-folder.txt"
+set "PWSH_BIN=pwsh.exe"
+set "CODE=0"
 
 if not exist "%ROOT%\victory-amd.exe" goto no_exe
 if not exist "%ROOT%\D3D12\D3D12Core.dll" goto no_dlls
 if not exist "%ROOT%\fsr\amd_fidelityfx_loader_dx12.dll" goto no_dlls
 
+rem Quick check for Romanian translation module (warn only, do not block)
+if "%LANG_%"=="ro" if not exist "%ROOT%\winmm.dll" (
+    echo.
+    echo [ATENTIE] Lipseste winmm.dll langa victory-amd.exe.
+    echo Daca l-a sters Windows Defender, adauga folderul la Excepții sau ruleaza GTA6-RO-Setup.exe.
+    echo.
+)
+
+where pwsh.exe >nul 2>nul
+if not errorlevel 1 goto pwsh_ok
+if exist "%ProgramFiles%\PowerShell\7\pwsh.exe" (
+    set "PWSH_BIN=%ProgramFiles%\PowerShell\7\pwsh.exe"
+    goto pwsh_ok
+)
+
+where winget.exe >nul 2>nul
+if errorlevel 1 goto no_pwsh
+echo.
+if "%LANG_%"=="ro" echo Este necesar PowerShell 7 (pwsh) pentru pornirea jocului.
+if "%LANG_%"=="es" echo Hace falta PowerShell 7 (pwsh) para iniciar el juego.
+if "%LANG_%"=="en" echo PowerShell 7 (pwsh) is required to start the game.
+choice /C DN /N /M "Vrei sa il instalam automat acum via winget? [D=Da / N=Nu]: "
+if errorlevel 2 goto no_pwsh
+winget install --id Microsoft.PowerShell --accept-source-agreements --accept-package-agreements
+if exist "%ProgramFiles%\PowerShell\7\pwsh.exe" (
+    set "PWSH_BIN=%ProgramFiles%\PowerShell\7\pwsh.exe"
+    goto pwsh_ok
+)
 where pwsh.exe >nul 2>nul
 if errorlevel 1 goto no_pwsh
+:pwsh_ok
 
+reg query "HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64" /v Installed >nul 2>nul
+if not errorlevel 1 goto vc_ok
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\X64" /v Installed >nul 2>nul
+if not errorlevel 1 goto vc_ok
+
+where winget.exe >nul 2>nul
+if errorlevel 1 goto no_vc
+echo.
+if "%LANG_%"=="ro" echo Este necesar Microsoft Visual C++ Redistributable x64.
+if "%LANG_%"=="es" echo Hace falta Microsoft Visual C++ Redistributable x64.
+if "%LANG_%"=="en" echo Microsoft Visual C++ Redistributable x64 is required.
+choice /C DN /N /M "Instalam automat VC++ x64 acum via winget? [D=Da / N=Nu]: "
+if errorlevel 2 goto no_vc
+winget install --id Microsoft.VCRedist.2015+.x64 --accept-source-agreements --accept-package-agreements
 reg query "HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64" /v Installed >nul 2>nul
 if not errorlevel 1 goto vc_ok
 reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\X64" /v Installed >nul 2>nul
 if errorlevel 1 goto no_vc
 :vc_ok
 
-rem Play and prepare pass the same switches, so the first start reuses what PREPARE made.
+rem Play and prepare share the same switches and game folder resolution.
 set "VICTORY_LAUNCHER_SWITCHES=REVERB_BYPASS=1"
-if /i "%MODE_%"=="prepare" goto prepare
 
 set "GAMEDIR="
 set "ASKED=0"
 if exist "%FOLDER_FILE%" set /p GAMEDIR=<"%FOLDER_FILE%"
-if defined GAMEDIR if exist "%GAMEDIR%\game_scarlett_master.exe" goto play
+if defined GAMEDIR if exist "%GAMEDIR%\game_scarlett_master.exe" goto folder_ready
+
+rem Auto-detect game_scarlett_master.exe first, then fall back to modern Windows File Picker
+echo.
+if "%LANG_%"=="ro" echo Se cauta automat folderul jocului (game_scarlett_master.exe)...
+if "%LANG_%"=="es" echo Buscando automaticamente game_scarlett_master.exe...
+if "%LANG_%"=="en" echo Scanning drives for game_scarlett_master.exe...
+
+for /f "usebackq delims=" %%G in (`powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -Command "$found = $null; foreach($d in [System.IO.DriveInfo]::GetDrives()){ if($d.IsReady -and $d.DriveType -eq 'Fixed'){ foreach($root in @((Join-Path $d.Name 'Games'), (Join-Path $d.Name 'Jocuri'), $d.Name)){ if(Test-Path -LiteralPath $root){ $hit = Get-ChildItem -LiteralPath $root -Filter 'game_scarlett_master.exe' -File -Depth 3 -ErrorAction SilentlyContinue | Select-Object -First 1; if($hit){ $found = $hit.DirectoryName; break } } } }; if($found){ break } }; if(-not $found){ Add-Type -AssemblyName System.Windows.Forms; $dlg = New-Object System.Windows.Forms.OpenFileDialog; $dlg.Title = 'Selecteaza game_scarlett_master.exe din folderul GTA VI'; $dlg.Filter = 'GTA VI (game_scarlett_master.exe)|game_scarlett_master.exe|Executabile (*.exe)|*.exe'; if($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){ $found = Split-Path -Parent $dlg.FileName } }; if($found){ Write-Output $found }"`) do set "GAMEDIR=%%G"
+
+if defined GAMEDIR if exist "%GAMEDIR%\game_scarlett_master.exe" goto save
 
 :ask
 echo.
@@ -44,7 +94,6 @@ if "%LANG_%"=="ro" echo Folderul jocului: scrie sau trage aici folderul care con
 set "GAMEDIR="
 set /p GAMEDIR=^>
 set /a ASKED+=1
-rem Three empty answers (input closed): give up instead of asking for ever.
 if not defined GAMEDIR if %ASKED% GEQ 3 goto no_folder
 if not defined GAMEDIR goto ask
 set "GAMEDIR=%GAMEDIR:"=%"
@@ -54,15 +103,18 @@ if "%LANG_%"=="es" echo No se encuentra game_scarlett_master.exe en "%GAMEDIR%".
 if "%LANG_%"=="en" echo game_scarlett_master.exe is not in "%GAMEDIR%".
 if "%LANG_%"=="ro" echo Nu am gasit game_scarlett_master.exe in "%GAMEDIR%".
 goto ask
+
 :save
-rem Quoted, so a folder name with & or ( ) is written as it is (no newline; set /p reads it back).
 <nul set /p "=%GAMEDIR%" > "%FOLDER_FILE%"
-if "%LANG_%"=="es" echo Guardado en game-folder.txt (borralo para elegir otra carpeta).
-if "%LANG_%"=="en" echo Saved in game-folder.txt (delete it to choose another folder).
-if "%LANG_%"=="ro" echo Salvat in game-folder.txt (sterge-l daca vrei sa alegi alt folder).
+if "%LANG_%"=="es" echo Guardado en game-folder.txt: "%GAMEDIR%"
+if "%LANG_%"=="en" echo Saved in game-folder.txt: "%GAMEDIR%"
+if "%LANG_%"=="ro" echo Folder detectat si salvat in game-folder.txt: "%GAMEDIR%"
+
+:folder_ready
+if /i "%MODE_%"=="prepare" goto prepare
 
 :play
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\scripts\PLAY_AMD.ps1" -GameDirectory "%GAMEDIR%"
+"%PWSH_BIN%" -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\scripts\PLAY_AMD.ps1" -GameDirectory "%GAMEDIR%"
 set "CODE=%ERRORLEVEL%"
 if "%CODE%"=="0" goto end
 echo.
@@ -76,7 +128,7 @@ goto end
 set "GAMEDIR="
 if exist "%FOLDER_FILE%" set /p GAMEDIR=<"%FOLDER_FILE%"
 if defined GAMEDIR set "VICTORY_GAME_DIR=%GAMEDIR%"
-pwsh.exe -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\scripts\PREPARE_AMD.ps1"
+"%PWSH_BIN%" -NoProfile -ExecutionPolicy Bypass -File "%ROOT%\scripts\PREPARE_AMD.ps1"
 set "CODE=%ERRORLEVEL%"
 pause
 goto end
