@@ -68,9 +68,9 @@ Pachet gata configurat (**plug & play**) pentru **Grand Theft Auto VI (PC)** baz
 
 ---
 
-## Actualizare traduceri
+## Actualizare traduceri (sau instalare selectiva pe categorii)
 
-Cand apare o versiune noua a traducerii pe **[cipriansimion2584-cmyk/gta6-ro](https://github.com/cipriansimion2584-cmyk/gta6-ro/releases/latest)**, poti actualiza instant descarcand **`GTA6-RO-Setup.exe`** si apasand **INSTALEAZA / ACTUALIZEAZA** pe folderul unde ai extras `victory-amd.exe` (fara sa iti pierzi salvarile sau shaderele).
+Cand apare o versiune noua pe **[cipriansimion2584-cmyk/gta6-ro](https://github.com/cipriansimion2584-cmyk/gta6-ro/releases/latest)**, poti actualiza instant descarcand **`GTA6-RO-Setup.exe`** si apasand **INSTALEAZA / ACTUALIZEAZA** pe folderul unde ai extras `victory-amd.exe` (fara sa iti pierzi salvarile sau shaderele). Din `GTA6-RO-Setup.exe` (`v1.27+`) poti si debifa orice categorie vrei sa ramana in engleza (ex: doar Subtitrari & Misiuni).
 
 ---
 
